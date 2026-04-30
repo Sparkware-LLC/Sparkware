@@ -783,16 +783,16 @@
 
   <!-- HEADER -->
   <header id="hdr">
-    <a class="brand" href="#hero" onclick="scrollTo('hero')">
+    <a class="brand" href="#hero" onclick="goTo('hero')">
       <img src="Sparkware-Favicon-RemovedBg-Black-Logo.png" alt="Sparkware" class="brand-img"
            onerror="this.style.display='none'">
       <span class="brand-name">Sparkware</span>
     </a>
     <nav>
-      <button class="nav-link" onclick="scrollTo('products')">Products</button>
-      <button class="nav-link" onclick="scrollTo('about')">About</button>
-      <button class="nav-link" onclick="scrollTo('team')">Team</button>
-      <button class="nav-cta" onclick="scrollTo('products')">SparkNotes →</button>
+      <button class="nav-link" onclick="goTo('products')">Products</button>
+      <button class="nav-link" onclick="goTo('about')">About</button>
+      <button class="nav-link" onclick="goTo('team')">Team</button>
+      <button class="nav-cta" onclick="goTo('products')">SparkNotes →</button>
     </nav>
   </header>
 
@@ -817,8 +817,8 @@
             No cloud. No surveillance. No compromise.
           </p>
           <div class="hero-actions">
-            <button class="btn btn-fill" onclick="scrollTo('products')">Explore SparkNotes →</button>
-            <button class="btn" onclick="scrollTo('team')">Who's behind it</button>
+            <button class="btn btn-fill" onclick="goTo('products')">Explore SparkNotes →</button>
+            <button class="btn" onclick="goTo('team')">Who's behind it</button>
           </div>
         </div>
 
@@ -1150,14 +1150,14 @@
     <div>
       <div class="footer-col-title">PRODUCTS</div>
       <div class="footer-links-list">
-        <button class="footer-lnk" onclick="scrollTo('products')">SparkNotes</button>
+        <button class="footer-lnk" onclick="goTo('products')">SparkNotes</button>
       </div>
     </div>
     <div>
       <div class="footer-col-title">COMPANY</div>
       <div class="footer-links-list">
-        <button class="footer-lnk" onclick="scrollTo('about')">About</button>
-        <button class="footer-lnk" onclick="scrollTo('team')">Team</button>
+        <button class="footer-lnk" onclick="goTo('about')">About</button>
+        <button class="footer-lnk" onclick="goTo('team')">Team</button>
         <button class="footer-lnk">Privacy Policy</button>
       </div>
     </div>
@@ -1176,7 +1176,7 @@
     });
 
     // SCROLL NAV
-    function scrollTo(id) {
+    function goTo(id) {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
