@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sparkware — Protecting Digital Rights.</title>
+  <link rel="icon" type="image/x-icon" href="Sparkware-Favicon-RemovedBg-Black-Logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #07070f;
+      --surface: #0d0d1a;
+      --surface2: #111120;
+      --text: #ece9f8;
+      --muted: #4a4862;
+      --muted2: #8885a8;
+      --border: rgba(255,255,255,0.055);
+      --border2: rgba(255,255,255,0.11);
+      --accent: #8B8FF4;
+      --accent-dim: rgba(139,143,244,0.12);
+      --accent-mid: rgba(139,143,244,0.35);
+      --green: #56d48e;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 20px;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+    #loader.gone { opacity: 0; visibility: hidden; }
+    .loader-logo {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+      animation: pulse-logo 1.4s ease-in-out infinite;
+    }
+    .loader-logo img { width: 20px; height: 20px; object-fit: contain; filter: invert(1); }
+    .loader-word {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.38em;
+      color: var(--muted);
+      animation: lf 1.4s ease-in-out forwards;
+    }
+    @keyframes lf { 0%{opacity:0} 40%{opacity:1} 80%{opacity:1} 100%{opacity:0} }
+    @keyframes pulse-logo { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.022;
+    }
+
+    /* ── CANVAS ── */
+    canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; opacity: 0.18;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 60px;
+      display: flex; align-items: center;
+      padding: 0 5%;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s, backdrop-filter 0.3s;
+    }
+    header.scrolled {
+      background: rgba(7,7,15,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom-color: var(--border);
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      cursor: pointer;
+    }
+    .brand-img {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      object-fit: contain;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      padding: 5px;
+      filter: invert(1) sepia(1) saturate(3) hue-rotate(220deg);
+    }
+    .brand-name {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    nav {
+      display: flex; align-items: center; gap: 2.2rem;
+    }
+    .nav-link {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--muted2);
+      background: none; border: none;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--text); }
+
+    .nav-cta {
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      padding: 0.45rem 1.1rem;
+      border-radius: 5px;
+      border: 1px solid var(--border2);
+      background: none;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .nav-cta:hover { border-color: var(--accent); background: var(--accent-dim); }
+
+    /* ── MAIN ── */
+    main { position: relative; z-index: 10; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100dvh;
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero-left { padding-top: 60px; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 2.2rem;
+      padding: 0.35rem 0.85rem;
+      border: 1px solid var(--accent-mid);
+      border-radius: 100px;
+      background: var(--accent-dim);
+    }
+    .hero-tag-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+
+    .hero-h1 {
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(2.2rem, 4.8vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.8rem;
+    }
+    .hero-h1 .accent { color: var(--accent); }
+    .hero-h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent) 0%, #b8b0ff 60%, #e0deff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 0.82rem;
+      color: var(--muted2);
+      line-height: 2;
+      font-weight: 300;
+      max-width: 380px;
+      margin-bottom: 2.75rem;
+    }
+
+    .hero-actions { display: flex; gap: 0.9rem; flex-wrap: wrap; }
+
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 0.7rem 1.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--border2);
+      background: none;
+      color: var(--muted2);
+      transition: all 0.2s;
+    }
+    .btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+    .btn-fill {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-fill:hover { opacity: 0.85; color: #fff; border-color: var(--accent); }
+
+    /* ── HERO VISUAL ── */
+    .hero-right {
+      padding-top: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-mockup {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px var(--border), inset 0 1px 0 rgba(255,255,255,0.05);
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .mockup-topbar {
+      background: var(--surface2);
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-dots { display: flex; gap: 6px; }
+    .mockup-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .d1 { background: #ff5f57; }
+    .d2 { background: #febc2e; }
+    .d3 { background: #28c840; }
+    .mockup-title {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .mockup-body { padding: 20px; }
+
+    .mockup-note-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .mockup-note {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(139,143,244,0.04);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .mockup-note.active {
+      border-color: var(--accent-mid);
+      background: var(--accent-dim);
+    }
+    .mockup-note-icon {
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      border: 1px solid var(--muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mockup-note.active .mockup-note-icon { border-color: var(--accent); }
+    .mockup-note-icon svg { width: 8px; height: 8px; }
+    .mockup-note-text { flex: 1; }
+    .mockup-note-title {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .mockup-note-preview {
+      font-size: 0.58rem;
+      color: var(--muted2);
+      font-weight: 300;
+    }
+    .mockup-note-date {
+      font-size: 0.55rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .mockup-toolbar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 6px;
+    }
+    .mockup-tool {
+      width: 24px; height: 24px;
+      border-radius: 5px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mockup-tool.active { background: var(--accent-dim); border-color: var(--accent-mid); }
+    .mockup-tool svg { width: 10px; height: 10px; opacity: 0.7; }
+    .mockup-tool.active svg { opacity: 1; }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      position: relative; z-index: 10;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 5%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+    .stat-item { text-align: center; }
+    .stat-val {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .stat-key {
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* ── SECTION ── */
+    .section {
+      padding: 7rem 5%;
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative; z-index: 10;
+    }
+
+    .section-eyebrow {
+      font-size: 0.6rem;
+      letter-spacing: 0.26em;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-eyebrow::before {
+      content: '';
+      width: 24px; height: 1px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .section-h2 {
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.1rem;
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--muted2);
+      line-height: 1.9;
+      font-weight: 300;
+      max-width: 500px;
+      margin-bottom: 4rem;
+    }
+
+    /* ── PRODUCT SECTION ── */
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .product-info { }
+
+    .product-name-wrap {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 0.6rem;
+    }
+    .product-name {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .product-badge {
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      padding: 0.28rem 0.65rem;
+      border-radius: 4px;
+      border: 1px solid rgba(86, 212, 142, 0.35);
+      background: rgba(86, 212, 142, 0.08);
+      color: var(--green);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .live-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .product-category {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-bottom: 1.6rem;
+    }
+
+    .product-desc {
+      font-size: 0.82rem;
+      color: var(--muted2);
+      line-height: 2;
+      font-weight: 300;
+      margin-bottom: 2.2rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .feature-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.72rem;
+      color: var(--muted2);
+    }
+    .feature-item::before {
+      content: '';
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .product-platforms {
+      display: flex; gap: 0.6rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .platform-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      color: var(--muted2);
+    }
+
+    .product-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+
+    /* product visual card */
+    .product-card-visual {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      position: sticky; top: 80px;
+    }
+    .product-card-header {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .product-card-header-left { display: flex; align-items: center; gap: 10px; }
+    .product-card-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .product-card-icon svg { width: 16px; height: 16px; }
+    .product-card-name { font-size: 0.8rem; font-weight: 500; }
+    .product-card-version { font-size: 0.6rem; color: var(--muted); }
+
+    .product-card-body { padding: 22px; }
+
+    .pcard-section-title {
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      margin-top: 18px;
+    }
+    .pcard-section-title:first-child { margin-top: 0; }
+
+    .pcard-note-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      font-size: 0.7rem;
+      cursor: default;
+      transition: background 0.15s;
+    }
+    .pcard-note-row:hover { background: rgba(255,255,255,0.03); }
+    .pcard-note-row.selected { background: var(--accent-dim); }
+    .pcard-note-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-purple { background: var(--accent); }
+    .dot-green { background: var(--green); }
+    .dot-muted { background: var(--muted); }
+    .pcard-note-label { flex: 1; color: var(--text); }
+    .pcard-note-row.selected .pcard-note-label { color: var(--accent); }
+    .pcard-note-chip {
+      font-size: 0.55rem;
+      letter-spacing: 0.08em;
+      padding: 0.18rem 0.5rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pcard-todo-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 0;
+      font-size: 0.68rem;
+      color: var(--muted2);
+    }
+    .pcard-checkbox {
+      width: 13px; height: 13px;
+      border-radius: 3px;
+      border: 1px solid var(--muted);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pcard-checkbox.checked { border-color: var(--accent); background: var(--accent); }
+    .pcard-checkbox.checked svg { display: block; }
+    .pcard-checkbox svg { display: none; width: 8px; height: 8px; }
+    .pcard-todo-label { flex: 1; }
+    .pcard-todo-item .done { text-decoration: line-through; color: var(--muted); }
+
+    .pcard-calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      margin-top: 4px;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.58rem;
+      color: var(--muted);
+      cursor: default;
+    }
+    .cal-cell.today {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    .cal-cell.has-event { color: var(--text); }
+    .cal-cell.has-event::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .cal-cell { position: relative; }
+
+    /* ── VALUES ── */
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .value-item {
+      padding: 2.2rem;
+      background: var(--surface);
+      transition: background 0.2s;
+    }
+    .value-item:hover { background: var(--surface2); }
+    .value-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.2rem;
+    }
+    .value-icon svg { width: 16px; height: 16px; }
+    .value-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 0.6rem;
+    }
+    .value-desc {
+      font-size: 0.7rem;
+      color: var(--muted2);
+      line-height: 1.85;
+      font-weight: 300;
+    }
+
+    /* ── TEAM ── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      max-width: 680px;
+    }
+    .member-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      background: var(--surface);
+      transition: border-color 0.25s, transform 0.25s;
+      display: flex; flex-direction: column;
+    }
+    .member-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+
+    .member-top {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .member-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border2);
+      flex-shrink: 0;
+      filter: grayscale(20%);
+      transition: filter 0.25s;
+    }
+    .member-card:hover .member-avatar { filter: grayscale(0%); }
+    .member-name { font-size: 0.88rem; font-weight: 500; margin-bottom: 3px; }
+    .member-role { font-size: 0.6rem; letter-spacing: 0.14em; color: var(--accent); }
+    .member-bio {
+      font-size: 0.72rem;
+      color: var(--muted2);
+      line-height: 1.9;
+      font-weight: 300;
+      flex: 1;
+      margin-bottom: 1.3rem;
+    }
+    .member-links {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 1rem;
+    }
+    .member-link {
+      font-size: 0.62rem;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      background: none; border: none;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.18s;
+    }
+    .member-link:hover { color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 10;
+      border-top: 1px solid var(--border);
+      padding: 3rem 5%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    .footer-brand {}
+    .footer-brand .brand-name { font-size: 0.75rem; margin-bottom: 0.6rem; display: block; }
+    .footer-tagline { font-size: 0.65rem; color: var(--muted); line-height: 1.7; }
+    .footer-col-title { font-size: 0.58rem; letter-spacing: 0.18em; color: var(--muted); margin-bottom: 1rem; }
+    .footer-links-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-lnk {
+      font-size: 0.68rem;
+      color: var(--muted2);
+      background: none; border: none;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0; text-align: left;
+      transition: color 0.18s;
+    }
+    .footer-lnk:hover { color: var(--text); }
+    .footer-bottom {
+      grid-column: 1 / -1;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-copy { font-size: 0.62rem; color: var(--muted); }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 100px; padding-bottom: 60px; }
+      .hero-right { display: none; }
+      .product-layout { grid-template-columns: 1fr; }
+      .product-card-visual { position: static; }
+      .values-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; max-width: 400px; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      footer { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    }
+    @media (max-width: 540px) {
+      nav .nav-link { display: none; }
+      .hero-h1 { font-size: 1.9rem; }
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">
+      <img src="Sparkware-Favicon-RemovedBg-Black-Logo.png" alt="">
+    </div>
+    <div class="loader-word">SPARKWARE</div>
+  </div>
+
+  <!-- PARTICLE CANVAS -->
+  <canvas id="c"></canvas>
+
+  <!-- HEADER -->
+  <header id="hdr">
+    <a class="brand" href="#hero" onclick="scrollTo('hero')">
+      <img src="Sparkware-Favicon-RemovedBg-Black-Logo.png" alt="Sparkware" class="brand-img"
+           onerror="this.style.display='none'">
+      <span class="brand-name">Sparkware</span>
+    </a>
+    <nav>
+      <button class="nav-link" onclick="scrollTo('products')">Products</button>
+      <button class="nav-link" onclick="scrollTo('about')">About</button>
+      <button class="nav-link" onclick="scrollTo('team')">Team</button>
+      <button class="nav-cta" onclick="scrollTo('products')">SparkNotes →</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ── HERO ── -->
+    <section id="hero" style="position:relative;z-index:10;">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-tag">
+            <div class="hero-tag-dot"></div>
+            Privacy-first software
+          </div>
+          <h1 class="hero-h1">
+            Protecting<br>
+            <em>Digital</em><br>
+            Rights<span style="color:var(--accent)">.</span>
+          </h1>
+          <p class="hero-sub">
+            We fight tracking systems and build software that
+            keeps your data where it belongs — with you.
+            No cloud. No surveillance. No compromise.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-fill" onclick="scrollTo('products')">Explore SparkNotes →</button>
+            <button class="btn" onclick="scrollTo('team')">Who's behind it</button>
+          </div>
+        </div>
+
+        <div class="hero-right reveal">
+          <!-- SparkNotes App Mockup -->
+          <div class="hero-mockup">
+            <div class="mockup-topbar">
+              <div class="mockup-dots">
+                <div class="mockup-dot d1"></div>
+                <div class="mockup-dot d2"></div>
+                <div class="mockup-dot d3"></div>
+              </div>
+              <span class="mockup-title">SparkNotes</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-note-list">
+                <div class="mockup-note active">
+                  <div class="mockup-note-icon">
+                    <svg viewBox="0 0 8 8" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" stroke="#8B8FF4" stroke-width="1"/></svg>
+                  </div>
+                  <div class="mockup-note-text">
+                    <div class="mockup-note-title">Project Alpha</div>
+                    <div class="mockup-note-preview">Encrypted. Local. Yours.</div>
+                  </div>
+                  <span class="mockup-note-date">Today</span>
+                </div>
+                <div class="mockup-note">
+                  <div class="mockup-note-icon">
+                    <svg viewBox="0 0 8 8" fill="none"><path d="M2 4h4M2 2h4M2 6h2" stroke="#4a4862" stroke-width="1" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="mockup-note-text">
+                    <div class="mockup-note-title">Weekly Tasks</div>
+                    <div class="mockup-note-preview">3 of 7 complete</div>
+                  </div>
+                  <span class="mockup-note-date">Mon</span>
+                </div>
+                <div class="mockup-note">
+                  <div class="mockup-note-icon">
+                    <svg viewBox="0 0 8 8" fill="none"><path d="M1 7 L3 5 L5 6 L7 3" stroke="#4a4862" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div class="mockup-note-text">
+                    <div class="mockup-note-title">Doodle — Ideas</div>
+                    <div class="mockup-note-preview">Canvas — 2 strokes</div>
+                  </div>
+                  <span class="mockup-note-date">Sun</span>
+                </div>
+              </div>
+              <div class="mockup-toolbar">
+                <div class="mockup-tool active">
+                  <svg viewBox="0 0 10 10" fill="none"><rect x="1" y="1" width="8" height="8" rx="1.5" stroke="#8B8FF4" stroke-width="1"/></svg>
+                </div>
+                <div class="mockup-tool">
+                  <svg viewBox="0 0 10 10" fill="none"><path d="M2 8 L4 6 L6 7 L8 4" stroke="#4a4862" stroke-width="1" stroke-linecap="round"/></svg>
+                </div>
+                <div class="mockup-tool">
+                  <svg viewBox="0 0 10 10" fill="none"><rect x="2" y="1" width="6" height="8" rx="1" stroke="#4a4862" stroke-width="1"/><path d="M3 3h4M3 5h4M3 7h2" stroke="#4a4862" stroke-width="0.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="mockup-tool">
+                  <svg viewBox="0 0 10 10" fill="none"><rect x="1" y="2" width="8" height="7" rx="1" stroke="#4a4862" stroke-width="1"/><path d="M3 2V1M7 2V1" stroke="#4a4862" stroke-width="1" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STATS ── -->
+    <div class="stats-strip" style="position:relative;z-index:10;">
+      <div class="stat-item reveal">
+        <span class="stat-val">2025</span>
+        <span class="stat-key">FOUNDED</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.08s">
+        <span class="stat-val">1</span>
+        <span class="stat-key">SHIPPED PRODUCT</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.16s">
+        <span class="stat-val">0</span>
+        <span class="stat-key">DATA COLLECTED</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.24s">
+        <span class="stat-val">2</span>
+        <span class="stat-key">BUILDERS</span>
+      </div>
+    </div>
+
+    <!-- ── ABOUT / VALUES ── -->
+    <section id="about" style="position:relative;z-index:10;">
+      <div class="section">
+        <div class="section-eyebrow reveal">OUR PRINCIPLES</div>
+        <h2 class="section-h2 reveal">Built on conviction,<br>not compromise.</h2>
+        <p class="section-sub reveal">We believe your software should work <em>for</em> you — not harvest data from you. Every product we ship starts from this foundation.</p>
+
+        <div class="values-grid reveal">
+          <div class="value-item">
+            <div class="value-icon">
+              <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 2L3 4V8C3 11.31 5.12 14.41 8 15C10.88 14.41 13 11.31 13 8V4L8 2Z" stroke="#8B8FF4" stroke-width="1.2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="value-title">Privacy by default</div>
+            <div class="value-desc">No accounts, no analytics, no telemetry. Your data lives on your machine and nowhere else.</div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon">
+              <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 1v14M1 8h14" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="8" cy="8" r="5" stroke="#8B8FF4" stroke-width="1.2"/>
+              </svg>
+            </div>
+            <div class="value-title">Open & honest</div>
+            <div class="value-desc">No dark patterns. No hidden fees. No tracking pixels dressed up as "analytics".</div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon">
+              <svg viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="5" width="12" height="9" rx="1.5" stroke="#8B8FF4" stroke-width="1.2"/>
+                <path d="M5 5V4C5 2.34 6.34 1 8 1C9.66 1 11 2.34 11 4V5" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="value-title">Local-first encryption</div>
+            <div class="value-desc">Your notes are encrypted on-device before they ever touch any storage. The key is yours alone.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PRODUCTS ── -->
+    <section id="products" style="position:relative;z-index:10;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="section">
+        <div class="section-eyebrow reveal">WHAT WE SHIP</div>
+        <h2 class="section-h2 reveal">SparkNotes</h2>
+
+        <div class="product-layout">
+          <div class="product-info reveal">
+            <div class="product-name-wrap">
+              <span class="product-category">PRODUCTIVITY APP · MOBILE</span>
+              <span class="product-badge"><div class="live-dot"></div> LIVE</span>
+            </div>
+            <p class="product-desc">
+              No account. No cloud. No nonsense.<br><br>
+              SparkNotes is a privacy-first note-taking app that lives entirely on your
+              device — combining rich text, smart to-dos, a freehand doodle canvas,
+              and a calendar view into one cohesive, beautifully minimal experience.
+            </p>
+
+            <div class="feature-grid">
+              <div class="feature-item">Rich text notes</div>
+              <div class="feature-item">Local-first encryption</div>
+              <div class="feature-item">Freehand doodle canvas</div>
+              <div class="feature-item">Zero telemetry</div>
+              <div class="feature-item">Smart to-do lists</div>
+              <div class="feature-item">Offline by default</div>
+              <div class="feature-item">Calendar view</div>
+              <div class="feature-item">No account needed</div>
+              <div class="feature-item">Custom onboarding</div>
+              <div class="feature-item">Deep theming</div>
+            </div>
+
+            <div class="product-platforms">
+              <span class="platform-tag">Android</span>
+              <span class="platform-tag">iOS</span>
+              <span class="platform-tag">Flutter / Dart</span>
+            </div>
+
+            <div class="product-actions">
+              <button class="btn btn-fill">Download →</button>
+              <button class="btn">View on GitHub</button>
+            </div>
+          </div>
+
+          <!-- Product detail card -->
+          <div class="product-card-visual reveal" style="transition-delay:0.12s">
+            <div class="product-card-header">
+              <div class="product-card-header-left">
+                <div class="product-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <rect x="2" y="1" width="12" height="14" rx="2" stroke="#8B8FF4" stroke-width="1.3"/>
+                    <path d="M5 5h6M5 8h6M5 11h3" stroke="#8B8FF4" stroke-width="1.1" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="product-card-name">SparkNotes</div>
+                  <div class="product-card-version">v1.0 — stable</div>
+                </div>
+              </div>
+              <div class="product-badge"><div class="live-dot"></div> LIVE</div>
+            </div>
+
+            <div class="product-card-body">
+              <div class="pcard-section-title">NOTES</div>
+              <div class="pcard-note-row selected">
+                <div class="pcard-note-dot dot-purple"></div>
+                <span class="pcard-note-label">Project Alpha</span>
+                <span class="pcard-note-chip">ENCRYPTED</span>
+              </div>
+              <div class="pcard-note-row">
+                <div class="pcard-note-dot dot-green"></div>
+                <span class="pcard-note-label">Weekly Tasks</span>
+                <span class="pcard-note-chip">TODO</span>
+              </div>
+              <div class="pcard-note-row">
+                <div class="pcard-note-dot dot-muted"></div>
+                <span class="pcard-note-label">Doodle — Ideas</span>
+                <span class="pcard-note-chip">CANVAS</span>
+              </div>
+
+              <div class="pcard-section-title">TO-DOS</div>
+              <div class="pcard-todo-item">
+                <div class="pcard-checkbox checked">
+                  <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <span class="pcard-todo-label done">Design system setup</span>
+              </div>
+              <div class="pcard-todo-item">
+                <div class="pcard-checkbox checked">
+                  <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <span class="pcard-todo-label done">Onboarding flow</span>
+              </div>
+              <div class="pcard-todo-item">
+                <div class="pcard-checkbox"></div>
+                <span class="pcard-todo-label">iCloud sync — optional</span>
+              </div>
+
+              <div class="pcard-section-title">CALENDAR — APRIL 2025</div>
+              <div class="pcard-calendar-grid">
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">M</div>
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">T</div>
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">W</div>
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">T</div>
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">F</div>
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">S</div>
+                <div class="cal-cell" style="color:var(--muted);font-size:0.5rem">S</div>
+                <div class="cal-cell"></div>
+                <div class="cal-cell">1</div>
+                <div class="cal-cell">2</div>
+                <div class="cal-cell">3</div>
+                <div class="cal-cell has-event">4</div>
+                <div class="cal-cell">5</div>
+                <div class="cal-cell">6</div>
+                <div class="cal-cell">7</div>
+                <div class="cal-cell">8</div>
+                <div class="cal-cell">9</div>
+                <div class="cal-cell">10</div>
+                <div class="cal-cell has-event">11</div>
+                <div class="cal-cell">12</div>
+                <div class="cal-cell">13</div>
+                <div class="cal-cell">14</div>
+                <div class="cal-cell">15</div>
+                <div class="cal-cell">16</div>
+                <div class="cal-cell">17</div>
+                <div class="cal-cell">18</div>
+                <div class="cal-cell">19</div>
+                <div class="cal-cell today">20</div>
+                <div class="cal-cell">21</div>
+                <div class="cal-cell">22</div>
+                <div class="cal-cell">23</div>
+                <div class="cal-cell">24</div>
+                <div class="cal-cell">25</div>
+                <div class="cal-cell">26</div>
+                <div class="cal-cell">27</div>
+                <div class="cal-cell">28</div>
+                <div class="cal-cell">29</div>
+                <div class="cal-cell">30</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TEAM ── -->
+    <section id="team" style="position:relative;z-index:10;">
+      <div class="section">
+        <div class="section-eyebrow reveal">WHO WE ARE</div>
+        <h2 class="section-h2 reveal">Two builders,<br>one conviction.</h2>
+        <p class="section-sub reveal">Small team. Big opinions about privacy. We build what we wish existed.</p>
+
+        <div class="team-grid">
+          <div class="member-card reveal" style="transition-delay:0.05s">
+            <div class="member-top">
+              <img src="Space.png" alt="Space" class="member-avatar"
+                   onerror="this.style.background='var(--accent-dim)';this.style.border='1px solid var(--accent-mid)'">
+              <div>
+                <div class="member-name">Space</div>
+                <div class="member-role">CREATOR / CEO</div>
+              </div>
+            </div>
+            <p class="member-bio">
+              Builds the bones of everything we ship. Spent years writing compilers before deciding software should respect the people running it.
+            </p>
+            <div class="member-links">
+              <a href="https://github.com/itzaariz" target="_blank" class="member-link">GitHub ↗</a>
+              <a href="https://itzaariz.github.io/portfolio/" target="_blank" class="member-link">Portfolio ↗</a>
+            </div>
+          </div>
+
+          <div class="member-card reveal" style="transition-delay:0.13s">
+            <div class="member-top">
+              <img src="DHARMA.png" alt="Dharma" class="member-avatar"
+                   onerror="this.style.background='var(--accent-dim)';this.style.border='1px solid var(--accent-mid)'">
+              <div>
+                <div class="member-name">Dharma</div>
+                <div class="member-role">DEVELOPER</div>
+              </div>
+            </div>
+            <p class="member-bio">
+              Handles everything users see and touch. Believes the best UI is the one you stop noticing after the first five minutes.
+            </p>
+            <div class="member-links">
+              <a href="https://github.com/aryamangoyal479-netizen" target="_blank" class="member-link">GitHub ↗</a>
+              <a href="https://dharmacb.vercel.app/" target="_blank" class="member-link">Portfolio ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer style="position:relative;z-index:10;">
+    <div class="footer-brand">
+      <span class="brand-name" style="font-family:'Syncopate',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;color:var(--text)">Sparkware</span>
+      <p class="footer-tagline">Privacy-first software built<br>by people who mean it.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">PRODUCTS</div>
+      <div class="footer-links-list">
+        <button class="footer-lnk" onclick="scrollTo('products')">SparkNotes</button>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">COMPANY</div>
+      <div class="footer-links-list">
+        <button class="footer-lnk" onclick="scrollTo('about')">About</button>
+        <button class="footer-lnk" onclick="scrollTo('team')">Team</button>
+        <button class="footer-lnk">Privacy Policy</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Sparkware. All rights reserved.</span>
+      <span class="footer-copy">Built with conviction, not compromise.</span>
+    </div>
+  </footer>
+
+  <script>
+    // LOADER
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('gone');
+      }, 1400);
+    });
+
+    // SCROLL NAV
+    function scrollTo(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // HEADER SCROLL STATE
+    const hdr = document.getElementById('hdr');
+    window.addEventListener('scroll', () => {
+      hdr.classList.toggle('scrolled', window.scrollY > 30);
+    }, { passive: true });
+
+    // REVEAL ON SCROLL
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // PARTICLE CANVAS
+    (function () {
+      const cv = document.getElementById('c');
+      const cx = cv.getContext('2d');
+      let W, H, pts = [];
+      const N = 55, D = 130;
+
+      function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+
+      function init() {
+        pts = Array.from({ length: N }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.5) * 0.18,
+        }));
+      }
+
+      function draw() {
+        cx.clearRect(0, 0, W, H);
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+            const d = Math.hypot(dx, dy);
+            if (d < D) {
+              cx.beginPath();
+              cx.moveTo(pts[i].x, pts[i].y);
+              cx.lineTo(pts[j].x, pts[j].y);
+              cx.strokeStyle = `rgba(139,143,244,${(1 - d / D) * 0.14})`;
+              cx.lineWidth = 0.5;
+              cx.stroke();
+            }
+          }
+          cx.beginPath();
+          cx.arc(pts[i].x, pts[i].y, 0.85, 0, Math.PI * 2);
+          cx.fillStyle = 'rgba(139,143,244,0.25)';
+          cx.fill();
+          pts[i].x += pts[i].vx; pts[i].y += pts[i].vy;
+          if (pts[i].x < 0 || pts[i].x > W) pts[i].vx *= -1;
+          if (pts[i].y < 0 || pts[i].y > H) pts[i].vy *= -1;
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => { resize(); init(); });
+      resize(); init(); draw();
+    })();
+  </script>
+</body>
+</html>
