@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Sparkware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #07070f;
+      --surface: #0d0d1a;
+      --surface2: #111120;
+      --text: #ece9f8;
+      --muted: #4a4862;
+      --muted2: #8885a8;
+      --border: rgba(255,255,255,0.055);
+      --border2: rgba(255,255,255,0.11);
+      --accent: #8B8FF4;
+      --accent-dim: rgba(139,143,244,0.12);
+      --accent-mid: rgba(139,143,244,0.35);
+      --green: #56d48e;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 20px;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+    #loader.gone { opacity: 0; visibility: hidden; }
+    .loader-logo {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+      animation: pulse-logo 1.4s ease-in-out infinite;
+    }
+    .loader-logo svg { width: 18px; height: 18px; }
+    .loader-word {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.38em;
+      color: var(--muted);
+      animation: lf 1.4s ease-in-out forwards;
+    }
+    @keyframes lf { 0%{opacity:0} 40%{opacity:1} 80%{opacity:1} 100%{opacity:0} }
+    @keyframes pulse-logo { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+    /* ── NOISE ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.022;
+    }
+
+    /* ── CANVAS ── */
+    canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; opacity: 0.18;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 60px;
+      display: flex; align-items: center;
+      padding: 0 5%;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s, backdrop-filter 0.3s;
+    }
+    header.scrolled {
+      background: rgba(7,7,15,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom-color: var(--border);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      cursor: pointer; text-decoration: none;
+    }
+    .brand-icon {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon svg { width: 14px; height: 14px; }
+    .brand-name {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+    .header-back {
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      padding: 0.45rem 1.1rem;
+      border-radius: 5px;
+      border: 1px solid var(--border2);
+      background: none;
+      color: var(--muted2);
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .header-back:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--text);
+    }
+
+    /* ── MAIN ── */
+    main { position: relative; z-index: 10; }
+
+    /* ── PAGE HERO ── */
+    .page-hero {
+      padding: 140px 5% 60px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .page-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      padding: 0.35rem 0.85rem;
+      border: 1px solid var(--accent-mid);
+      border-radius: 100px;
+      background: var(--accent-dim);
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.7s 0.2s ease forwards;
+    }
+    .eyebrow-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .page-title {
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.7s 0.35s ease forwards;
+    }
+    .page-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent) 0%, #b8b0ff 60%, #e0deff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.7s 0.5s ease forwards;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .page-meta::before {
+      content: '';
+      display: inline-block;
+      width: 20px; height: 1px;
+      background: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .hero-divider {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 5%;
+      opacity: 0;
+      animation: fadeUp 0.5s 0.6s ease forwards;
+    }
+    .hero-divider hr {
+      border: none;
+      border-top: 1px solid var(--border2);
+    }
+
+    /* ── POLICY BODY ── */
+    .policy-body {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 5% 120px;
+    }
+
+    /* ── SECTION CARDS ── */
+    .policy-section {
+      margin-top: 56px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .policy-section.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .section-num {
+      font-size: 0.52rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      font-family: 'Syncopate', sans-serif;
+      opacity: 0.7;
+      min-width: 28px;
+    }
+
+    .section-title {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text);
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border2);
+    }
+
+    .policy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      transition: border-color 0.25s;
+    }
+    .policy-card:hover {
+      border-color: var(--border2);
+    }
+
+    .policy-text {
+      font-size: 0.8rem;
+      color: var(--muted2);
+      line-height: 2;
+      font-weight: 300;
+    }
+
+    /* ── LIST ITEMS ── */
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .policy-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted2);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+    .list-bullet {
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border-radius: 4px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .list-bullet svg { width: 8px; height: 8px; }
+
+    /* ── CHIP LIST ── */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .chip {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      padding: 0.38rem 0.9rem;
+      border-radius: 100px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--muted2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .chip.accent-chip {
+      border-color: var(--accent-mid);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      margin-top: 20px;
+    }
+    .callout-icon {
+      flex-shrink: 0;
+      width: 18px; height: 18px;
+      margin-top: 1px;
+    }
+    .callout-text {
+      font-size: 0.73rem;
+      color: var(--accent);
+      line-height: 1.75;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── CONTROL GRID ── */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .control-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .control-item:hover {
+      border-color: var(--accent-mid);
+      background: var(--accent-dim);
+    }
+    .control-icon {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .control-icon svg { width: 13px; height: 13px; }
+    .control-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ── FOOTER SIGN ── */
+    .policy-footer {
+      margin-top: 72px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .policy-footer.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .footer-brand-name {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .footer-tagline {
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+    .footer-badge {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      color: var(--green);
+      padding: 0.4rem 1rem;
+      border: 1px solid rgba(86,212,142,0.25);
+      border-radius: 100px;
+      background: rgba(86,212,142,0.07);
+    }
+    .footer-badge-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+
+    /* ── SCROLL GLOW ── */
+    .scroll-progress {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      height: 1px;
+      background: var(--accent);
+      z-index: 199;
+      transition: width 0.05s linear;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .control-grid { grid-template-columns: 1fr 1fr; }
+      .policy-footer { flex-direction: column; gap: 24px; align-items: flex-start; }
+      .policy-card { padding: 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#8B8FF4" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M12 3V21M4 7.5L20 16.5M20 7.5L4 16.5" stroke="#8B8FF4" stroke-width="1.4" opacity="0.4"/>
+      </svg>
+    </div>
+    <div class="loader-word">SPARKWARE</div>
+  </div>
+
+  <!-- PARTICLE CANVAS -->
+  <canvas id="c"></canvas>
+
+  <!-- SCROLL PROGRESS -->
+  <div class="scroll-progress" id="progress"></div>
+
+  <!-- HEADER -->
+  <header id="hdr">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#8B8FF4" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="brand-name">Sparkware</span>
+    </a>
+    <a href="index.html" class="header-back">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <path d="M6.5 2L3.5 5L6.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back
+    </a>
+  </header>
+
+  <main>
+
+    <!-- PAGE HERO -->
+    <div class="page-hero">
+      <div class="page-eyebrow">
+        <span class="eyebrow-dot"></span>
+        LEGAL
+      </div>
+      <h1 class="page-title"><em>Privacy</em> Policy</h1>
+      <div class="page-meta">Last updated: April 30, 2026</div>
+    </div>
+
+    <div class="hero-divider"><hr></div>
+
+    <!-- POLICY CONTENT -->
+    <div class="policy-body">
+
+      <!-- Intro callout -->
+      <div class="policy-section reveal">
+        <div class="policy-card">
+          <p class="policy-text">
+            At Sparkware, we care about your privacy. This explains what we collect and how we use it.
+            No complicated words, just straight facts.
+          </p>
+          <div class="callout">
+            <svg class="callout-icon" viewBox="0 0 18 18" fill="none">
+              <circle cx="9" cy="9" r="7.5" stroke="#8B8FF4" stroke-width="1.2"/>
+              <path d="M9 8V12" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round"/>
+              <circle cx="9" cy="6" r="0.7" fill="#8B8FF4"/>
+            </svg>
+            <span class="callout-text">We are not here to spy on you.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 01 — What we collect -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <span class="section-title">WHAT WE COLLECT</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <p class="policy-text">We only collect what we need.</p>
+          <ul class="policy-list">
+            <li>
+              <span class="list-bullet">
+                <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Name or username
+            </li>
+            <li>
+              <span class="list-bullet">
+                <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Email if you sign in
+            </li>
+            <li>
+              <span class="list-bullet">
+                <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Device information
+            </li>
+            <li>
+              <span class="list-bullet">
+                <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Usage data
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 02 — How we use your data -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <span class="section-title">HOW WE USE YOUR DATA</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <div class="chip-list">
+            <span class="chip accent-chip">Run &amp; improve apps</span>
+            <span class="chip accent-chip">Personalization</span>
+            <span class="chip accent-chip">Fix bugs</span>
+            <span class="chip accent-chip">Understand usage</span>
+          </div>
+          <p class="policy-text" style="margin-top:20px;">
+            Your data works for you — not advertisers, not data brokers.
+            We use it to make the apps better and nothing else.
+          </p>
+        </div>
+      </div>
+
+      <!-- 03 — Third party services -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <span class="section-title">THIRD PARTY SERVICES</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <p class="policy-text">
+            Some features use trusted third party services. They may process
+            limited data to make things work.
+          </p>
+          <div class="callout" style="margin-top:20px; border-color: rgba(86,212,142,0.3); background: rgba(86,212,142,0.07);">
+            <svg class="callout-icon" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2L11.5 7L17 7.5L13 11.5L14.5 17L9 14L3.5 17L5 11.5L1 7.5L6.5 7L9 2Z" stroke="#56d48e" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+            <span class="callout-text" style="color: var(--green);">We do not sell your data. Full stop.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 — How we protect your data -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <span class="section-title">HOW WE PROTECT YOUR DATA</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <ul class="policy-list">
+            <li>
+              <span class="list-bullet">
+                <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Secure connections for all data in transit
+            </li>
+            <li>
+              <span class="list-bullet">
+                <svg viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3.5 6L6.5 2" stroke="#8B8FF4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Basic protections for stored data
+            </li>
+          </ul>
+          <p class="policy-text" style="margin-top:20px;">
+            No system is perfect — which is exactly why we keep data collection
+            minimal. Less data means less to protect, and less to lose.
+          </p>
+        </div>
+      </div>
+
+      <!-- 05 — Your control -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <span class="section-title">YOUR CONTROL</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <p class="policy-text">You are in charge. Always.</p>
+          <div class="control-grid">
+            <div class="control-item">
+              <div class="control-icon">
+                <svg viewBox="0 0 14 14" fill="none">
+                  <path d="M7 2a5 5 0 1 1 0 10A5 5 0 0 1 7 2Zm0 3v4M5 7h4" stroke="#8B8FF4" stroke-width="1.1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="control-label">Request your data</span>
+            </div>
+            <div class="control-item">
+              <div class="control-icon">
+                <svg viewBox="0 0 14 14" fill="none">
+                  <path d="M3 7h8M3 4h5M3 10h6" stroke="#8B8FF4" stroke-width="1.1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="control-label">Ask for deletion</span>
+            </div>
+            <div class="control-item">
+              <div class="control-icon">
+                <svg viewBox="0 0 14 14" fill="none">
+                  <path d="M10 4L4 10M4 4l6 6" stroke="#8B8FF4" stroke-width="1.1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="control-label">Stop using anytime</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 — Children's privacy -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <span class="section-title">CHILDREN'S PRIVACY</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <p class="policy-text">
+            Our apps are not intended for very young users. If parental or guardian
+            permission is required in your region, please ensure it is in place before use.
+          </p>
+        </div>
+      </div>
+
+      <!-- 07 — Changes -->
+      <div class="policy-section reveal">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <span class="section-title">CHANGES TO THIS POLICY</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="policy-card">
+          <p class="policy-text">
+            We may update this policy when needed. If we do, the date at the top
+            of this page will reflect the latest revision. No surprise tactics.
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer sign-off -->
+      <div class="policy-footer reveal">
+        <div>
+          <span class="footer-brand-name">Sparkware</span>
+          <p class="footer-tagline">Built to be useful, not invasive.</p>
+        </div>
+        <div class="footer-badge">
+          <span class="footer-badge-dot"></span>
+          NO DATA SOLD
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // LOADER
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('gone');
+      }, 1400);
+    });
+
+    // HEADER SCROLL STATE
+    const hdr = document.getElementById('hdr');
+    window.addEventListener('scroll', () => {
+      hdr.classList.toggle('scrolled', window.scrollY > 30);
+    }, { passive: true });
+
+    // SCROLL PROGRESS
+    const progress = document.getElementById('progress');
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = (window.scrollY / docH) * 100;
+      progress.style.width = pct + '%';
+    }, { passive: true });
+
+    // REVEAL ON SCROLL
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // PARTICLE CANVAS
+    (function () {
+      const cv = document.getElementById('c');
+      const cx = cv.getContext('2d');
+      let W, H, pts = [];
+      const N = 55, D = 130;
+
+      function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+
+      function init() {
+        pts = Array.from({ length: N }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.5) * 0.18,
+        }));
+      }
+
+      function draw() {
+        cx.clearRect(0, 0, W, H);
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+            const d = Math.hypot(dx, dy);
+            if (d < D) {
+              cx.beginPath();
+              cx.moveTo(pts[i].x, pts[i].y);
+              cx.lineTo(pts[j].x, pts[j].y);
+              cx.strokeStyle = `rgba(139,143,244,${(1 - d / D) * 0.14})`;
+              cx.lineWidth = 0.5;
+              cx.stroke();
+            }
+          }
+          cx.beginPath();
+          cx.arc(pts[i].x, pts[i].y, 0.85, 0, Math.PI * 2);
+          cx.fillStyle = 'rgba(139,143,244,0.25)';
+          cx.fill();
+          pts[i].x += pts[i].vx; pts[i].y += pts[i].vy;
+          if (pts[i].x < 0 || pts[i].x > W) pts[i].vx *= -1;
+          if (pts[i].y < 0 || pts[i].y > H) pts[i].vy *= -1;
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => { resize(); init(); });
+      resize(); init(); draw();
+    })();
+  </script>
+</body>
+</html>
